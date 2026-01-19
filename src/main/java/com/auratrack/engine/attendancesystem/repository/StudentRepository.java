@@ -9,4 +9,6 @@ import java.util.Optional;
 @Repository
 public interface StudentRepository extends JpaRepository<Student, Integer> {
     Optional<Student> findByUserUsernameAndIsActiveTrue(String username);
+    Optional<Student> findByNimAndIsActiveTrue(String nim);
+    Optional<Student> findByUserIdAndIsActiveTrue(Long userId);
 }

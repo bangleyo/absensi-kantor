@@ -21,12 +21,7 @@ public class AttendanceController {
     @PostMapping("/submit")
     public ResponseEntity<?> submit(@AuthenticationPrincipal UserDetails user,
                                     @RequestBody AttendanceRequestDTO request) {
-        Attendance att = attendanceService.submitAttendance(user.getUsername(), request);
+        attendanceService.submitAttendance(user.getUsername(), request);
         return GlobalResponseHandler.buildSuccessResponse("Anda telah berhasil absen", HttpStatus.OK);
-    }
-
-    @GetMapping
-    public ResponseEntity<?> test() {
-        return GlobalResponseHandler.buildSuccessResponse("Test Okay", HttpStatus.OK);
     }
 }

@@ -8,7 +8,6 @@ import com.auratrack.engine.attendancesystem.repository.AttendanceRepository;
 import com.auratrack.engine.attendancesystem.repository.ClassSessionRepository;
 import com.auratrack.engine.attendancesystem.repository.StudentRepository;
 import com.auratrack.engine.attendancesystem.service.AttendanceService;
-import com.auratrack.engine.attendancesystem.service.JwtService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,7 +20,6 @@ public class AttendanceServiceImpl implements AttendanceService {
     private final AttendanceRepository attendanceRepository;
     private final ClassSessionRepository classSessionRepository;
     private final StudentRepository studentRepository;
-    private final JwtService jwtService;
 
     private static final double MAX_DISTANCE_METERS = 50.0;
 

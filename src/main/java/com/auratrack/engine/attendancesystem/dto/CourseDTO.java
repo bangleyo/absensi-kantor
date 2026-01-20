@@ -8,7 +8,7 @@ import lombok.experimental.Accessors;
 @Builder
 @Accessors(chain=true)
 public class CourseDTO {
-    private int id;
+    private Long id;
     private String code;
     private String name;
 }

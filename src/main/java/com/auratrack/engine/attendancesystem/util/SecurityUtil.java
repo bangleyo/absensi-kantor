@@ -14,4 +14,10 @@ public class SecurityUtil {
                 .stream()
                 .anyMatch(a -> "ADMIN".equals(a.getAuthority()));
     }
+
+    public String getUsername() {
+        return SecurityContextHolder.getContext()
+                .getAuthentication()
+                .getName();
+    }
 }

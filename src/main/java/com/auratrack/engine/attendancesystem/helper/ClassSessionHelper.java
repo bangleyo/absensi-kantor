@@ -1,14 +1,22 @@
 package com.auratrack.engine.attendancesystem.helper;
 
 import java.time.Duration;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 
 public class ClassSessionHelper {
     private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
     private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
+
+    private static final DateTimeFormatter FULL_DATE_TIME_FORMATTER =
+            DateTimeFormatter.ofPattern("EEEE, dd MMMM yyyy HH:mm", new Locale("id", "ID"));
+
+    public static String formatAttendanceTimestamp(LocalDateTime timestamp) {
+        if (timestamp == null) return "";
+        return timestamp.format(FULL_DATE_TIME_FORMATTER);
+    }
 
     public static String formatStartTime(LocalDateTime startTime) {
         return startTime.format(TIME_FORMATTER); // "08:00"

@@ -8,4 +8,6 @@ import java.util.List;
 public interface CourseService {
     void addCourse(CourseRequestDTO courseRequestDTO);
     List<CourseDTO> getCourses();
+    void updateCourse(Long id, CourseRequestDTO courseRequestDTO);
+    void deleteCourse(Long id);
 }

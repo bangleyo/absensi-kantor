@@ -26,4 +26,16 @@ public class CourseController {
         courseService.addCourse(courseRequestDTO);
         return GlobalResponseHandler.buildSuccessResponse("Berhasil Menambah Course", HttpStatus.OK);
     }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<?> updateCourse(@PathVariable("id") Long id, @RequestBody @Valid CourseRequestDTO courseRequestDTO) {
+        courseService.updateCourse(id, courseRequestDTO);
+        return GlobalResponseHandler.buildSuccessResponse("Berhasil Mengubah Course", HttpStatus.OK);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> deleteCourse(@PathVariable("id") Long id) {
+        courseService.deleteCourse(id);
+        return GlobalResponseHandler.buildSuccessResponse("Berhasil Mengubah Course", HttpStatus.OK);
+    }
 }

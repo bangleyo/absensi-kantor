@@ -5,7 +5,6 @@ import lombok.Data;
 
 @Data
 public class StudentRequestDTO {
-    @NotBlank
     private String username;
     @NotBlank
     private String nim;

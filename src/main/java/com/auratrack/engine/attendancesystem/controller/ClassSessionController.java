@@ -23,30 +23,36 @@ public class ClassSessionController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<?> getClassSessions(@PathVariable long id) {
-        return GlobalResponseHandler.buildSuccessResponse(classSessionService.getClassSession(id), HttpStatus.OK);
+    public ResponseEntity<?> getClassSessionsById(@PathVariable long id) {
+        return GlobalResponseHandler.buildSuccessResponse(classSessionService.getClassSessionsById(id), HttpStatus.OK);
     }
 
     @PostMapping()
     public ResponseEntity<?> createSession(
             @Valid @RequestBody CreateClassSessionRequestDTO request) {
           classSessionService.createSession(request);
-        return GlobalResponseHandler.buildSuccessResponse("Success Add Class Session", HttpStatus.CREATED);
+        return GlobalResponseHandler.buildSuccessResponse("Berhasil Menambah Sesi Kelas", HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> getClassSessions(@PathVariable long id, @RequestBody CreateClassSessionRequestDTO request) {
+    public ResponseEntity<?> updateClassSessions(@PathVariable long id, @RequestBody CreateClassSessionRequestDTO request) {
         classSessionService.updateClassSession(id, request);
-        return GlobalResponseHandler.buildSuccessResponse("Berhasil mengubah sesi kelas", HttpStatus.OK);
+        return GlobalResponseHandler.buildSuccessResponse("Berhasil Mengubah Sesi Kelas", HttpStatus.OK);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> deleteClassSessions(@PathVariable long id) {
+        classSessionService.deleteClassSession(id);
+        return GlobalResponseHandler.buildSuccessResponse("Berhasil Menghapus Sesi Kelas", HttpStatus.OK);
     }
 
     @GetMapping("/today/active")
-    public ResponseEntity<?> getTodaysActiveSessions(@AuthenticationPrincipal UserDetails user) {
+    public ResponseEntity<?> getTodayActiveSessions(@AuthenticationPrincipal UserDetails user) {
         return GlobalResponseHandler.buildSuccessResponse(classSessionService.getTodaysActiveSessions(user.getUsername()), HttpStatus.OK);
     }
 
     @GetMapping("/today/active/all")
-    public ResponseEntity<?> getAllTodaysActiveSessions(@AuthenticationPrincipal UserDetails user) {
+    public ResponseEntity<?> getAllTodayActiveSessions(@AuthenticationPrincipal UserDetails user) {
         return GlobalResponseHandler.buildSuccessResponse(classSessionService.getAllTodaysActiveSessions(user), HttpStatus.OK);
     }
 }

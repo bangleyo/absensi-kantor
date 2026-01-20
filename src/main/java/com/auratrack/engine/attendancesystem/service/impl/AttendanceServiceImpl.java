@@ -1,18 +1,22 @@
 package com.auratrack.engine.attendancesystem.service.impl;
 
+import com.auratrack.engine.attendancesystem.dto.StudentDTO;
 import com.auratrack.engine.attendancesystem.dto.request.AttendanceRequestDTO;
 import com.auratrack.engine.attendancesystem.entity.Attendance;
 import com.auratrack.engine.attendancesystem.entity.ClassSession;
 import com.auratrack.engine.attendancesystem.entity.Student;
+import com.auratrack.engine.attendancesystem.helper.ExcelHelper;
 import com.auratrack.engine.attendancesystem.repository.AttendanceRepository;
 import com.auratrack.engine.attendancesystem.repository.ClassSessionRepository;
 import com.auratrack.engine.attendancesystem.repository.StudentRepository;
 import com.auratrack.engine.attendancesystem.service.AttendanceService;
+import com.auratrack.engine.attendancesystem.service.StudentService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
+import java.io.ByteArrayInputStream;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -20,12 +24,12 @@ public class AttendanceServiceImpl implements AttendanceService {
     private final AttendanceRepository attendanceRepository;
     private final ClassSessionRepository classSessionRepository;
     private final StudentRepository studentRepository;
+    private final StudentService studentService;
 
     private static final double MAX_DISTANCE_METERS = 50.0;
 
     @Override
-    @Transactional
-    public Attendance submitAttendance(String username, AttendanceRequestDTO request) {
+    public void submitAttendance(String username, AttendanceRequestDTO request) {
         ClassSession session = classSessionRepository.findById(request.getSessionId())
                 .orElseThrow(() -> new RuntimeException("Session not found"));
 
@@ -61,7 +65,14 @@ public class AttendanceServiceImpl implements AttendanceService {
         att.setLatitude(request.getLatitude());
         att.setLongitude(request.getLongitude());
         att.setValid(valid);
-        return attendanceRepository.save(att);
+        attendanceRepository.save(att);
+    }
+
+    @Override
+    public List<StudentDTO> getUserAttendance(Long classSessionId) {
+        List<Attendance> attendances = attendanceRepository.findByClassSessionId(classSessionId);
+        List<String> nim = attendances.stream().map(data -> data.getStudent().getNim()).toList();
+        return studentService.getStudentsByListNim(nim);
     }
 
     private double distanceMeters(double lat1, double lon1, double lat2, double lon2) {
@@ -73,5 +84,10 @@ public class AttendanceServiceImpl implements AttendanceService {
                         Math.sin(dLon/2)*Math.sin(dLon/2);
         double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
         return R * c;
+    }
+
+    public ByteArrayInputStream loadExcel(Long classSessionId) {
+        List<Attendance> attendances = attendanceRepository.findByClassSessionId(classSessionId);
+        return ExcelHelper.attendanceToExcel(attendances);
     }
 }

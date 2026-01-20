@@ -1,7 +1,9 @@
 package com.auratrack.engine.attendancesystem.controller;
 
+import com.auratrack.engine.attendancesystem.dto.request.StudentCourseCreateRequestDTO;
 import com.auratrack.engine.attendancesystem.helper.GlobalResponseHandler;
 import com.auratrack.engine.attendancesystem.service.StudentCourseService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,15 +17,15 @@ import org.springframework.web.bind.annotation.*;
 public class StudentCourseController {
     private final StudentCourseService studentCourseService;
 
-    @GetMapping("/enrolled")
-    public ResponseEntity<?> getEnrolledCourses(@AuthenticationPrincipal UserDetails user) {
-        return GlobalResponseHandler.buildSuccessResponse(studentCourseService.getEnrolledCourses(user.getUsername()), HttpStatus.OK);
+    @GetMapping("/enrolled/{nim}")
+    public ResponseEntity<?> getEnrolledCourses(@PathVariable String nim) {
+        return GlobalResponseHandler.buildSuccessResponse(studentCourseService.getEnrolledCourses(nim), HttpStatus.OK);
     }
 
     @PostMapping("/students/{nim}/courses/{courseId}")
     public ResponseEntity<?> enrollCourse(@PathVariable String nim,
                                           @PathVariable Long courseId) {
         studentCourseService.enrollCourse(nim, courseId);
-        return GlobalResponseHandler.buildSuccessResponse("Success enroll the course", HttpStatus.OK);
+        return GlobalResponseHandler.buildSuccessResponse("Berhasil Mengambil Matakuliah", HttpStatus.OK);
     }
 }

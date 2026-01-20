@@ -8,5 +8,7 @@ import java.util.Optional;
 
 @Repository
 public interface UserRepository extends JpaRepository<User, Long> {
+    Optional<User> findByIdAndIsActiveTrue(Long aLong);
+
     Optional<User> findByUsernameAndIsActiveTrue(String username);
 }

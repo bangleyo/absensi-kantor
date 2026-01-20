@@ -11,6 +11,7 @@ public interface ClassSessionService {
     List<ClassSessionResponseDTO> getAllTodaysActiveSessions(UserDetails user);
     void createSession(CreateClassSessionRequestDTO request);
     List<ClassSessionResponseDTO> getClassSessions(UserDetails user);
-    ClassSessionResponseDTO getClassSession(Long id);
+    ClassSessionResponseDTO getClassSessionsById(Long id);
     void updateClassSession(Long id, CreateClassSessionRequestDTO request);
+    void deleteClassSession(Long id);
 }

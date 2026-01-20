@@ -8,4 +8,7 @@ import java.util.List;
 public interface StudentService {
     void addStudent(StudentRequestDTO studentRequestDTO);
     List<StudentDTO> getStudents();
+    void updateStudent(Long id, StudentRequestDTO studentRequestDTO);
+    void deleteStudent(Long id);
+    List<StudentDTO> getStudentsByListNim(List<String> nim);
 }

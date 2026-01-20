@@ -23,7 +23,18 @@ public class StudentController {
     @PostMapping
     public ResponseEntity<?> addStudent(@RequestBody @Valid StudentRequestDTO studentRequestDTO) {
         studentService.addStudent(studentRequestDTO);
-        return GlobalResponseHandler.buildSuccessResponse("Berhasil Menambah Student", HttpStatus.CREATED);
+        return GlobalResponseHandler.buildSuccessResponse("Berhasil Menambah Mahasiswa", HttpStatus.CREATED);
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<?> updateStudent(@PathVariable Long id, @RequestBody @Valid StudentRequestDTO studentRequestDTO) {
+        studentService.updateStudent(id, studentRequestDTO);
+        return GlobalResponseHandler.buildSuccessResponse("Berhasil Mengubah Data Mahasiswa", HttpStatus.OK);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> deleteStudent(@PathVariable Long id) {
+        studentService.deleteStudent(id);
+        return GlobalResponseHandler.buildSuccessResponse("Berhasil Menghapus Data Mahasiswa", HttpStatus.OK);
+    }
 }

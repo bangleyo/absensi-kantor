@@ -2,9 +2,10 @@ package com.auratrack.engine.attendancesystem.entity;
 
 import jakarta.persistence.MappedSuperclass;
 import jakarta.persistence.PreUpdate;
-import lombok.*;
-import lombok.experimental.Accessors;
-import lombok.experimental.SuperBuilder;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.time.LocalDateTime;
 

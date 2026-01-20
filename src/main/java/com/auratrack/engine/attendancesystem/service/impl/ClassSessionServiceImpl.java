@@ -23,6 +23,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -37,10 +38,6 @@ public class ClassSessionServiceImpl implements ClassSessionService {
 
     @Override
     public void createSession(CreateClassSessionRequestDTO request) {
-        if (!securityUtil.isAdmin()) {
-            throw new AccessDeniedException("Admin required");
-        }
-
         // 1. Validate course exists & active
         Course course = courseRepository.findByIdAndIsActiveTrue(request.getCourseId())
                 .orElseThrow(() -> new IllegalArgumentException(
@@ -75,13 +72,13 @@ public class ClassSessionServiceImpl implements ClassSessionService {
         if (!securityUtil.isAdmin()) {
             throw new AccessDeniedException("Admin required");
         }
-        List<ClassSession> classSessions = classSessionRepository.findAll();
+        List<ClassSession> classSessions = classSessionRepository.findAllByIsActiveTrue();
         return convertClassSessionListToDTO(classSessions);
     }
 
     @Override
-    public ClassSessionResponseDTO getClassSession(Long id) {
-        ClassSession classSession = classSessionRepository.findById(id)
+    public ClassSessionResponseDTO getClassSessionsById(Long id) {
+        ClassSession classSession = classSessionRepository.findByIdAndIsActiveTrue(id)
                 .orElseThrow(() -> new RuntimeException("Session not found"));
         ClassSessionResponseDTO dto = new ClassSessionResponseDTO();
         dto.setCourse(CourseDTO.builder()
@@ -103,7 +100,7 @@ public class ClassSessionServiceImpl implements ClassSessionService {
 
     @Override
     public void updateClassSession(Long id, CreateClassSessionRequestDTO request) {
-        ClassSession classSession = classSessionRepository.findById(id)
+        ClassSession classSession = classSessionRepository.findByIdAndIsActiveTrue(id)
                 .orElseThrow(() -> new RuntimeException("Session not found"));
         classSession.setStartTime(request.getStartTime());
         classSession.setEndTime(request.getEndTime());
@@ -112,6 +109,19 @@ public class ClassSessionServiceImpl implements ClassSessionService {
         classSession.setPlace(request.getPlace());
         classSession.setLecturer(request.getLecturer());
         classSessionRepository.save(classSession);
+    }
+
+    @Override
+    public void deleteClassSession(Long id) {
+        Optional<ClassSession> classSession = classSessionRepository.findByIdAndIsActiveTrue(id);
+        if (classSession.isPresent()) {
+            ClassSession deletedClassSession = classSession.get();
+            deletedClassSession.setActive(Boolean.FALSE);
+            deletedClassSession.setDeletedAt(LocalDateTime.now());
+            deletedClassSession.setDeletedBy(securityUtil.getUsername());
+            classSessionRepository.save(deletedClassSession);
+            log.info("ClassSession with id {} has been deleted", id);
+        }
     }
 
     private void validateTimeRange(LocalDateTime start, LocalDateTime end) {
@@ -135,7 +145,7 @@ public class ClassSessionServiceImpl implements ClassSessionService {
         Student student = studentRepository
                 .findByUserUsernameAndIsActiveTrue(username)
                 .orElseThrow(() -> new IllegalArgumentException("Student not found"));
-        List<ClassSession> classSessions = classSessionRepository.findTodaysActiveSessionsForStudent(student.getNim());
+        List<ClassSession> classSessions = classSessionRepository.findTodayActiveSessionsForStudent(student.getNim());
         return convertClassSessionListToDTO(classSessions);
     }
 
@@ -144,7 +154,7 @@ public class ClassSessionServiceImpl implements ClassSessionService {
         if (!securityUtil.isAdmin()) {
             throw new AccessDeniedException("Admin required");
         }
-        List<ClassSession> classSessions = classSessionRepository.findAllTodaysActiveSessionsForStudent();
+        List<ClassSession> classSessions = classSessionRepository.findAllTodayActiveSessionsForStudent();
         return convertClassSessionListToDTO(classSessions);
     }
     

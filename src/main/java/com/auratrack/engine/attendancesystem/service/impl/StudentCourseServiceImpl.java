@@ -29,14 +29,9 @@ public class StudentCourseServiceImpl implements StudentCourseService {
     private final CourseRepository courseRepository;
     private final SecurityUtil  securityUtil;
 
-    public List<StudentCourseResponseDTO> getEnrolledCourses(String username) {
-        // 1. Validate student exists & active
-        Student student = studentRepository
-                .findByUserUsernameAndIsActiveTrue(username)
-                .orElseThrow(() -> new IllegalArgumentException("Student not found"));
-
+    public List<StudentCourseResponseDTO> getEnrolledCourses(String nim) {
         List<StudentCourseResponseDTO> result = new ArrayList<>();
-        List<StudentCourse> studentCourses = studentCourseRepository.findEnrolledCoursesByStudent(student.getNim());
+        List<StudentCourse> studentCourses = studentCourseRepository.findEnrolledCoursesByStudent(nim);
         studentCourses.forEach(studentCourse -> {
             StudentCourseResponseDTO dto = StudentCourseResponseDTO.builder()
                     .code(studentCourse.getCourse().getCode())
@@ -49,10 +44,6 @@ public class StudentCourseServiceImpl implements StudentCourseService {
 
     @Override
     public void enrollCourse(String nim, Long courseId) {
-        if (!securityUtil.isAdmin()) {
-            throw new AccessDeniedException("Admin required");
-        }
-
         // 1. Validate student exists & active
         Student student = studentRepository.findByNimAndIsActiveTrue(nim)
                 .orElseThrow(() -> new IllegalArgumentException("Student not found: " + nim));

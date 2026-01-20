@@ -12,12 +12,12 @@ import com.auratrack.engine.attendancesystem.service.StudentCourseService;
 import com.auratrack.engine.attendancesystem.util.SecurityUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -34,6 +34,7 @@ public class StudentCourseServiceImpl implements StudentCourseService {
         List<StudentCourse> studentCourses = studentCourseRepository.findEnrolledCoursesByStudent(nim);
         studentCourses.forEach(studentCourse -> {
             StudentCourseResponseDTO dto = StudentCourseResponseDTO.builder()
+                    .id(studentCourse.getId())
                     .code(studentCourse.getCourse().getCode())
                     .name(studentCourse.getCourse().getName())
                     .enrolledAt(ClassSessionHelper.formatEnrolledDate(studentCourse.getEnrolledAt())).build();
@@ -67,5 +68,18 @@ public class StudentCourseServiceImpl implements StudentCourseService {
         studentCourseRepository.save(enrollment);
         log.info("{} enrolled {} in course {}",
                 nim, student.getName(), course);
+    }
+
+    @Override
+    public void deleteStudentCourse(Long id) {
+        Optional<StudentCourse> studentCourse = studentCourseRepository.findByIdAndIsActiveTrue(id);
+        if (studentCourse.isPresent()) {
+            StudentCourse deletedSC =  studentCourse.get();
+            deletedSC.setActive(false);
+            deletedSC.setDeletedAt(LocalDateTime.now());
+            deletedSC.setDeletedBy(securityUtil.getUsername());
+            studentCourseRepository.save(deletedSC);
+            log.info("Success Deleted Student Course {}", deletedSC);
+        }
     }
 }

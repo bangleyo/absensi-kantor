@@ -11,7 +11,7 @@ import java.util.Optional;
 
 @Repository
 public interface StudentCourseRepository extends JpaRepository<StudentCourse, Long> {
-
+    Optional<StudentCourse> findByIdAndIsActiveTrue(Long id);
     @Query(value = """
     SELECT sc.*
     FROM studentcourse sc 

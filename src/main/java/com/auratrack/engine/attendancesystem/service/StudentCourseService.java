@@ -7,4 +7,5 @@ import java.util.List;
 public interface StudentCourseService {
     List<StudentCourseResponseDTO> getEnrolledCourses(String username);
     void enrollCourse(String nim, Long courseId);
+    void deleteStudentCourse(Long id);
 }

@@ -28,4 +28,10 @@ public class StudentCourseController {
         studentCourseService.enrollCourse(nim, courseId);
         return GlobalResponseHandler.buildSuccessResponse("Berhasil Mengambil Matakuliah", HttpStatus.OK);
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> deleteStudentCourse(@PathVariable Long id) {
+        studentCourseService.deleteStudentCourse(id);
+        return GlobalResponseHandler.buildSuccessResponse("Berhasil Menghapus Matakuliah Mahasiwa", HttpStatus.OK);
+    }
 }

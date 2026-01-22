@@ -1,10 +1,11 @@
 package com.auratrack.engine.attendancesystem.service.impl;
 
+import com.auratrack.engine.attendancesystem.dto.request.StudentCourseCreateRequestDTO;
 import com.auratrack.engine.attendancesystem.dto.response.StudentCourseResponseDTO;
 import com.auratrack.engine.attendancesystem.entity.Course;
 import com.auratrack.engine.attendancesystem.entity.Student;
 import com.auratrack.engine.attendancesystem.entity.StudentCourse;
-import com.auratrack.engine.attendancesystem.helper.ClassSessionHelper;
+import com.auratrack.engine.attendancesystem.helper.TimeHelper;
 import com.auratrack.engine.attendancesystem.repository.CourseRepository;
 import com.auratrack.engine.attendancesystem.repository.StudentCourseRepository;
 import com.auratrack.engine.attendancesystem.repository.StudentRepository;
@@ -37,24 +38,24 @@ public class StudentCourseServiceImpl implements StudentCourseService {
                     .id(studentCourse.getId())
                     .code(studentCourse.getCourse().getCode())
                     .name(studentCourse.getCourse().getName())
-                    .enrolledAt(ClassSessionHelper.formatEnrolledDate(studentCourse.getEnrolledAt())).build();
+                    .enrolledAt(TimeHelper.formatEnrolledDate(studentCourse.getEnrolledAt())).build();
             result.add(dto);
         });
         return result;
     }
 
     @Override
-    public void enrollCourse(String nim, Long courseId) {
+    public void enrollCourse(StudentCourseCreateRequestDTO requestDTO) {
         // 1. Validate student exists & active
-        Student student = studentRepository.findByNimAndIsActiveTrue(nim)
-                .orElseThrow(() -> new IllegalArgumentException("Student not found: " + nim));
+        Student student = studentRepository.findByNimAndIsActiveTrue(requestDTO.getNim())
+                .orElseThrow(() -> new IllegalArgumentException("Student not found: " + requestDTO.getNim()));
 
         // 2. Validate course exists & active
-        Course course = courseRepository.findByIdAndIsActiveTrue(courseId)
-                .orElseThrow(() -> new IllegalArgumentException("Course not found: " + courseId));
+        Course course = courseRepository.findByIdAndIsActiveTrue(requestDTO.getCourseId())
+                .orElseThrow(() -> new IllegalArgumentException("Course not found: " + requestDTO.getCourseId()));
 
         // 3. Check already enrolled
-        if (studentCourseRepository.findByStudentNimAndCourseId(nim, courseId).isPresent()) {
+        if (studentCourseRepository.findByStudentNimAndCourseId(requestDTO.getNim(), requestDTO.getCourseId()).isPresent()) {
             throw new IllegalStateException("This student already enrolled in " + course.getName());
         }
 
@@ -67,7 +68,7 @@ public class StudentCourseServiceImpl implements StudentCourseService {
 
         studentCourseRepository.save(enrollment);
         log.info("{} enrolled {} in course {}",
-                nim, student.getName(), course);
+                requestDTO.getNim(), student.getName(), course);
     }
 
     @Override

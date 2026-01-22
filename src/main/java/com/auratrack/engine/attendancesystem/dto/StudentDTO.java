@@ -11,4 +11,5 @@ public class StudentDTO {
     private Long id;
     private String nim;
     private String name;
+    private String major;
 }

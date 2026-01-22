@@ -1,11 +1,14 @@
 package com.auratrack.engine.attendancesystem.service.impl;
 
+import com.auratrack.engine.attendancesystem.dto.AttendanceDetailDTO;
 import com.auratrack.engine.attendancesystem.dto.StudentDTO;
 import com.auratrack.engine.attendancesystem.dto.request.AttendanceRequestDTO;
+import com.auratrack.engine.attendancesystem.dto.response.AttendanceDetailResponseDTO;
 import com.auratrack.engine.attendancesystem.entity.Attendance;
 import com.auratrack.engine.attendancesystem.entity.ClassSession;
 import com.auratrack.engine.attendancesystem.entity.Student;
 import com.auratrack.engine.attendancesystem.helper.ExcelHelper;
+import com.auratrack.engine.attendancesystem.helper.TimeHelper;
 import com.auratrack.engine.attendancesystem.repository.AttendanceRepository;
 import com.auratrack.engine.attendancesystem.repository.ClassSessionRepository;
 import com.auratrack.engine.attendancesystem.repository.StudentRepository;
@@ -69,10 +72,15 @@ public class AttendanceServiceImpl implements AttendanceService {
     }
 
     @Override
-    public List<StudentDTO> getUserAttendance(Long classSessionId) {
-        List<Attendance> attendances = attendanceRepository.findByClassSessionId(classSessionId);
-        List<String> nim = attendances.stream().map(data -> data.getStudent().getNim()).toList();
-        return studentService.getStudentsByListNim(nim);
+    public List<AttendanceDetailResponseDTO> getUserAttendance(Long classSessionId) {
+        List<AttendanceDetailDTO> attendances = attendanceRepository.findAttendanceDetailsBySessionId(classSessionId);
+        return attendances.stream().map(
+                data -> new AttendanceDetailResponseDTO(
+                        data.attendanceId(),
+                        TimeHelper.formatAttendanceTimestamp(data.timestamp()),
+                        data.valid() ? "Valid" : "Diluar Jangkauan",
+                        data.studentNim(),
+                        data.studentName())).toList();
     }
 
     private double distanceMeters(double lat1, double lon1, double lat2, double lon2) {

@@ -31,7 +31,7 @@ public class ExcelHelper {
                         {"Mata Kuliah:", classSession.getCourse().getName()},
                         {"Pengajar:", classSession.getLecturer()},
                         {"Lokasi Sesi:", classSession.getPlace()},
-                        {"Waktu Sesi:", ClassSessionHelper.getTimeRange(classSession.getStartTime(), classSession.getEndTime())}
+                        {"Waktu Sesi:", TimeHelper.getTimeRange(classSession.getStartTime(), classSession.getEndTime())}
                 };
 
                 for (String[] data : info) {
@@ -63,7 +63,7 @@ public class ExcelHelper {
                 Row row = sheet.createRow(currentRow++);
                 row.createCell(0).setCellValue(attendance.getStudent().getName());
                 row.createCell(1).setCellValue(attendance.getStudent().getNim());
-                row.createCell(2).setCellValue(ClassSessionHelper.formatAttendanceTimestamp(attendance.getTimestamp()));
+                row.createCell(2).setCellValue(TimeHelper.formatAttendanceTimestamp(attendance.getTimestamp()));
                 row.createCell(3).setCellValue(attendance.getValid() ? "YA" : "TIDAK");
             }
 

@@ -11,4 +11,5 @@ public class AuthenticationResponseDTO {
     private String username;
     private String name;
     private String nim;
+    private String major;
 }

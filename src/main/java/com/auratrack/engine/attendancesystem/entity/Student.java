@@ -19,6 +19,7 @@ public class Student extends BaseEntity {
     @Column(name = "nim", nullable = false, unique = true)
     private String nim;
     private String name;
+    private String major;
     @OneToOne
     @JoinColumn(name = "user_id")
     private User user;

@@ -60,8 +60,11 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public User addUser(String username) {
+        long userCount = userRepository.countByUsername(username);
+        String suffix = (userCount > 0) ? String.valueOf(userCount) : "";
+        String newUsername = username + suffix;
         User user = User.builder()
-                .username(username)
+                .username(newUsername)
                 .password(passwordEncoder.encode(username))
                 .role(Role.STUDENT)
                 .build();

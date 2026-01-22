@@ -2,11 +2,10 @@ package com.auratrack.engine.attendancesystem.helper;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
-public class ClassSessionHelper {
+public class TimeHelper {
     private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
     private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
 
@@ -38,9 +37,7 @@ public class ClassSessionHelper {
     }
 
     public static boolean isTimeExpiredAbsent(LocalDateTime endTime) {
-        LocalTime nowTime = LocalTime.now();
-        LocalTime endTimeOnly = endTime.toLocalTime();
-        return nowTime.isAfter(endTimeOnly);
+        return LocalDateTime.now().isAfter(endTime);
     }
 
     public static String formatEnrolledDate(LocalDateTime enrolledAt) {

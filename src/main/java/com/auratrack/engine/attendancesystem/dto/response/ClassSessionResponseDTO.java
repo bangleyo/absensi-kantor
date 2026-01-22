@@ -1,11 +1,17 @@
 package com.auratrack.engine.attendancesystem.dto.response;
 
 import com.auratrack.engine.attendancesystem.dto.CourseDTO;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.experimental.Accessors;
 
 @Data
+@AllArgsConstructor
 @NoArgsConstructor
+@Builder
+@Accessors(chain = true)
 public class ClassSessionResponseDTO {
     private CourseDTO course;
     private Long id;
@@ -19,4 +25,5 @@ public class ClassSessionResponseDTO {
     private Double longitude;
     private String qrToken;
     private Boolean isExpired;
+    private Boolean hasAttended;
 }

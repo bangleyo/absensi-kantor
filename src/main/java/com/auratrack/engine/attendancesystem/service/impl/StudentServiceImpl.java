@@ -47,6 +47,7 @@ public class StudentServiceImpl implements StudentService {
                 .user(user)
                 .name(studentRequestDTO.getName())
                 .nim(studentRequestDTO.getNim())
+                .major(studentRequestDTO.getMajor())
                 .build();
         studentRepository.save(student);
     }
@@ -58,6 +59,7 @@ public class StudentServiceImpl implements StudentService {
                 .id(student.getId())
                 .name(student.getName())
                 .nim(student.getNim())
+                .major(student.getMajor())
                 .build()).toList();
     }
 
@@ -68,6 +70,7 @@ public class StudentServiceImpl implements StudentService {
             Student updatedStudent = student.get();
             updatedStudent.setName(studentRequestDTO.getName());
             updatedStudent.setNim(studentRequestDTO.getNim());
+            updatedStudent.setMajor(studentRequestDTO.getMajor());
             studentRepository.save(updatedStudent);
         }
     }

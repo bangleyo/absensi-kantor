@@ -8,5 +8,5 @@ public class StudentCourseCreateRequestDTO {
     @NotBlank
     private String nim;
     @NotBlank
-    private String courseId;
+    private Long courseId;
 }

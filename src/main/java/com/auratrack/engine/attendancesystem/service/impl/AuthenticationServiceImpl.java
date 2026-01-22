@@ -45,6 +45,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
             Student student = studentRepository.findByUserIdAndIsActiveTrue(user.getId()).orElseThrow(() -> new RuntimeException("Student not found"));
             responseDTO.setName(student.getName());
             responseDTO.setNim(student.getNim());
+            responseDTO.setMajor(student.getMajor());
         }
         return responseDTO;
     }

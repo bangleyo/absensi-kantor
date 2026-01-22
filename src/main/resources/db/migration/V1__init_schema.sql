@@ -14,16 +14,17 @@ CREATE TABLE users (
 
 CREATE TABLE students (
                           id BIGINT AUTO_INCREMENT PRIMARY KEY,
-                          nim VARCHAR(20) UNIQUE ,
+                          nim VARCHAR(20) UNIQUE,
                           name VARCHAR(150) NOT NULL,
+                          major VARCHAR(100) NOT NULL,
                           user_id BIGINT UNIQUE,
-                          is_active               TINYINT         DEFAULT 0 NOT NULL,
-                          created_at              TIMESTAMP       DEFAULT CURRENT_TIMESTAMP NOT NULL comment 'created at',
-                          created_by              VARCHAR(32)     DEFAULT 'Attendances System Server'     NOT NULL ,
-                          modified_at             TIMESTAMP       DEFAULT CURRENT_TIMESTAMP NOT NULL comment 'modified at',
-                          modified_by             VARCHAR(32)     DEFAULT 'Attendances System Server'     NOT NULL,
-                          deleted_at              TIMESTAMP       comment 'deleted at' NULL,
-                          deleted_by              VARCHAR(32)     comment 'deleted by' NULL,
+                          is_active TINYINT DEFAULT 0 NOT NULL,
+                          created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+                          created_by VARCHAR(32) DEFAULT 'Attendances System Server' NOT NULL,
+                          modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+                          modified_by VARCHAR(32) DEFAULT 'Attendances System Server' NOT NULL,
+                          deleted_at TIMESTAMP NULL,
+                          deleted_by VARCHAR(32) NULL,
                           FOREIGN KEY (user_id) REFERENCES users(id)
 );
 
@@ -103,15 +104,15 @@ INSERT INTO users (username, password, role, is_active) VALUES
                                                             ('student007', '$2a$10$E90kcajHaZ06MTrXPHqph./vJ4YAQAEfhA8r.83ZEKGTMJEXU9tXK', 'STUDENT', 1),
                                                             ('student008', '$2a$10$E90kcajHaZ06MTrXPHqph./vJ4YAQAEfhA8r.83ZEKGTMJEXU9tXK', 'STUDENT', 1);
 
-INSERT INTO students (nim, name, user_id, is_active) VALUES
-                                                         ('220511001', 'Ahmad Santoso', 3, 1),
-                                                         ('220511002', 'Siti Nurhaliza', 4, 1),
-                                                         ('220511003', 'Budi Wijaya', 5, 1),
-                                                         ('220511004', 'Dewi Sartika', 6, 1),
-                                                         ('220511005', 'Eko Prasetyo', 7, 1),
-                                                         ('220511006', 'Fitriani Rahman', 8, 1),
-                                                         ('220511007', 'Guntur Hidayat', 9, 1),
-                                                         ('220511008', 'Hindun Lestari', 10, 1);
+INSERT INTO students (nim, name, major, user_id, is_active) VALUES
+                                                                ('220511001', 'Ahmad Santoso', 'Teknik Informatika', 3, 1),
+                                                                ('220511002', 'Siti Nurhaliza', 'Sistem Informasi', 4, 1),
+                                                                ('220511003', 'Budi Wijaya', 'Teknik Informatika', 5, 1),
+                                                                ('220511004', 'Dewi Sartika', 'Sains Data', 6, 1),
+                                                                ('220511005', 'Eko Prasetyo', 'Teknik Informatika', 7, 1),
+                                                                ('220511006', 'Fitriani Rahman', 'Desain Komunikasi Visual', 8, 1),
+                                                                ('220511007', 'Guntur Hidayat', 'Teknik Informatika', 9, 1),
+                                                                ('220511008', 'Hindun Lestari', 'Sistem Informasi', 10, 1);
 
 INSERT INTO courses (code, name, is_active) VALUES
                                                 ('TI101', 'Pemrograman Web', 1),

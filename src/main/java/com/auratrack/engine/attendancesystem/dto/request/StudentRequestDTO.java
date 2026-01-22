@@ -10,4 +10,6 @@ public class StudentRequestDTO {
     private String nim;
     @NotBlank
     private String name;
+    @NotBlank
+    private String major;
 }

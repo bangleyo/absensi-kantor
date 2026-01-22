@@ -1,12 +1,13 @@
 package com.auratrack.engine.attendancesystem.service.impl;
 
 import com.auratrack.engine.attendancesystem.dto.CourseDTO;
+import com.auratrack.engine.attendancesystem.dto.StudentSessionDTO;
 import com.auratrack.engine.attendancesystem.dto.request.CreateClassSessionRequestDTO;
 import com.auratrack.engine.attendancesystem.dto.response.ClassSessionResponseDTO;
 import com.auratrack.engine.attendancesystem.entity.ClassSession;
 import com.auratrack.engine.attendancesystem.entity.Course;
 import com.auratrack.engine.attendancesystem.entity.Student;
-import com.auratrack.engine.attendancesystem.helper.ClassSessionHelper;
+import com.auratrack.engine.attendancesystem.helper.TimeHelper;
 import com.auratrack.engine.attendancesystem.repository.ClassSessionRepository;
 import com.auratrack.engine.attendancesystem.repository.CourseRepository;
 import com.auratrack.engine.attendancesystem.repository.StudentRepository;
@@ -88,13 +89,13 @@ public class ClassSessionServiceImpl implements ClassSessionService {
         dto.setId(classSession.getId());
         dto.setPlace(classSession.getPlace());
         dto.setLecturer(classSession.getLecturer());
-        dto.setDuration(ClassSessionHelper.calculateDuration(classSession.getStartTime(), classSession.getEndTime()));
-        dto.setTimeRange(ClassSessionHelper.getTimeRange(classSession.getStartTime(), classSession.getEndTime()));
+        dto.setDuration(TimeHelper.calculateDuration(classSession.getStartTime(), classSession.getEndTime()));
+        dto.setTimeRange(TimeHelper.getTimeRange(classSession.getStartTime(), classSession.getEndTime()));
         dto.setStartTime(classSession.getStartTime().toString());
         dto.setEndTime(classSession.getEndTime().toString());
         dto.setLatitude(classSession.getLatitude());
         dto.setLongitude(classSession.getLongitude());
-        dto.setIsExpired(ClassSessionHelper.isTimeExpiredAbsent(classSession.getEndTime()));
+        dto.setIsExpired(TimeHelper.isTimeExpiredAbsent(classSession.getEndTime()));
         return dto;
     }
 
@@ -141,12 +142,21 @@ public class ClassSessionServiceImpl implements ClassSessionService {
 
     @Override
     public List<ClassSessionResponseDTO> getTodaysActiveSessions(String username) {
-        // 1. Validate student exists & active
         Student student = studentRepository
                 .findByUserUsernameAndIsActiveTrue(username)
                 .orElseThrow(() -> new IllegalArgumentException("Student not found"));
-        List<ClassSession> classSessions = classSessionRepository.findTodayActiveSessionsForStudent(student.getNim());
-        return convertClassSessionListToDTO(classSessions);
+
+        List<StudentSessionDTO> sessions = classSessionRepository.findTodayActiveSessionsWithStatus(student.getNim());
+        return sessions.stream().map(s -> ClassSessionResponseDTO.builder()
+                .id(s.getId())
+                .course(CourseDTO.builder().name(s.getCourseName()).build())
+                .lecturer(s.getLecturer())
+                .place(s.getPlace())
+                .duration(TimeHelper.calculateDuration(s.getStartTime(), s.getEndTime()))
+                .timeRange(TimeHelper.getTimeRange(s.getStartTime(), s.getEndTime()))
+                .hasAttended(s.getIsAttended() > 0)
+                .build()
+        ).toList();
     }
 
     @Override
@@ -154,7 +164,7 @@ public class ClassSessionServiceImpl implements ClassSessionService {
         if (!securityUtil.isAdmin()) {
             throw new AccessDeniedException("Admin required");
         }
-        List<ClassSession> classSessions = classSessionRepository.findAllTodayActiveSessionsForStudent();
+        List<ClassSession> classSessions = classSessionRepository.findAllTodayActiveSessions();
         return convertClassSessionListToDTO(classSessions);
     }
     
@@ -169,10 +179,10 @@ public class ClassSessionServiceImpl implements ClassSessionService {
             dto.setId(classSession.getId());
             dto.setPlace(classSession.getPlace());
             dto.setLecturer(classSession.getLecturer());
-            dto.setDuration(ClassSessionHelper.calculateDuration(classSession.getStartTime(), classSession.getEndTime()));
-            dto.setTimeRange(ClassSessionHelper.getTimeRange(classSession.getStartTime(), classSession.getEndTime()));
+            dto.setDuration(TimeHelper.calculateDuration(classSession.getStartTime(), classSession.getEndTime()));
+            dto.setTimeRange(TimeHelper.getTimeRange(classSession.getStartTime(), classSession.getEndTime()));
             dto.setQrToken(classSession.getQrToken());
-            dto.setIsExpired(ClassSessionHelper.isTimeExpiredAbsent(classSession.getEndTime()));
+            dto.setIsExpired(TimeHelper.isTimeExpiredAbsent(classSession.getEndTime()));
             classSessionResponseDTOList.add(dto);
         });
         return classSessionResponseDTOList;

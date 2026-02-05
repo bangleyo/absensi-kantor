@@ -29,7 +29,8 @@ public class User extends BaseEntity implements UserDetails {
     @Enumerated(EnumType.STRING)
     private Role role;
     @OneToOne(mappedBy = "user")
-    private Student student;
+    private Employee employee;
+
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {

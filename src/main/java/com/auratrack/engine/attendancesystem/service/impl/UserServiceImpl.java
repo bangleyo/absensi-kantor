@@ -66,7 +66,7 @@ public class UserServiceImpl implements UserService {
         User user = User.builder()
                 .username(newUsername)
                 .password(passwordEncoder.encode(username))
-                .role(Role.STUDENT)
+                .role(Role.STAFF)
                 .build();
         return userRepository.save(user);
     }

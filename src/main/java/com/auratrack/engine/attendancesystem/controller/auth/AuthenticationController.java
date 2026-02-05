@@ -1,8 +1,12 @@
 package com.auratrack.engine.attendancesystem.controller.auth;
 
 import com.auratrack.engine.attendancesystem.dto.request.AuthenticationRequestDTO;
+import com.auratrack.engine.attendancesystem.dto.response.EmployeeResponseDTO;
+import com.auratrack.engine.attendancesystem.dto.response.ErrorResponseDTO;
 import com.auratrack.engine.attendancesystem.helper.GlobalResponseHandler;
+import com.auratrack.engine.attendancesystem.helper.UserSessionComponentHelper;
 import com.auratrack.engine.attendancesystem.service.AuthenticationService;
+import com.auratrack.engine.attendancesystem.service.EmployeeService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -15,6 +19,8 @@ import org.springframework.web.bind.annotation.*;
 public class AuthenticationController {
 
     private final AuthenticationService authenticationService;
+    private final UserSessionComponentHelper userSessionComponentHelper;
+    private final EmployeeService employeeService;
 
     @GetMapping
     public ResponseEntity<?> test() {
@@ -30,5 +36,16 @@ public class AuthenticationController {
     public ResponseEntity<?> register(@RequestBody @Valid AuthenticationRequestDTO request) {
         authenticationService.register(request);
         return GlobalResponseHandler.buildSuccessResponse("Success", HttpStatus.OK);
+    }
+
+    @GetMapping("/getMyInfo")
+    public ResponseEntity<?> getMyInfo() {
+        try {
+            EmployeeResponseDTO employee = employeeService.getEmployeeByCode(userSessionComponentHelper.getCurrentEmployeeCode());
+            return GlobalResponseHandler.buildSuccessResponse(employee, HttpStatus.OK);
+        } catch (Exception e) {
+            return GlobalResponseHandler.buildErrorResponse(
+                    new ErrorResponseDTO("NOT_FOUND", e.getMessage()), HttpStatus.NOT_FOUND);
+        }
     }
 }

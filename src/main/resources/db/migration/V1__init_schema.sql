@@ -1,150 +1,122 @@
+-- 1. USERS (Akun Login)
 CREATE TABLE users (
                        id BIGINT AUTO_INCREMENT PRIMARY KEY,
                        username VARCHAR(100) NOT NULL UNIQUE,
                        password VARCHAR(255) NOT NULL,
-                       role ENUM('ADMIN', 'STUDENT') NOT NULL,
-                       is_active               TINYINT         DEFAULT 0 NOT NULL,
-                       created_at              TIMESTAMP       DEFAULT CURRENT_TIMESTAMP NOT NULL comment 'created at',
-                       created_by              VARCHAR(32)     DEFAULT 'Attendances System Server'     NOT NULL ,
-                       modified_at             TIMESTAMP       DEFAULT CURRENT_TIMESTAMP NOT NULL comment 'modified at',
-                       modified_by             VARCHAR(32)     DEFAULT 'Attendances System Server'     NOT NULL,
-                       deleted_at              TIMESTAMP       comment 'deleted at' NULL,
-                       deleted_by              VARCHAR(32)     comment 'deleted by' NULL
+                       role ENUM('HR', 'STAFF') NOT NULL,
+                       is_active TINYINT DEFAULT 0 NOT NULL,
+                       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+                       created_by VARCHAR(32) DEFAULT 'System' NOT NULL,
+                       modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+                       modified_by VARCHAR(32) DEFAULT 'System' NOT NULL,
+                       deleted_at TIMESTAMP NULL,
+                       deleted_by VARCHAR(32) NULL
 );
 
-CREATE TABLE students (
-                          id BIGINT AUTO_INCREMENT PRIMARY KEY,
-                          nim VARCHAR(20) UNIQUE,
-                          name VARCHAR(150) NOT NULL,
-                          major VARCHAR(100) NOT NULL,
-                          user_id BIGINT UNIQUE,
-                          is_active TINYINT DEFAULT 0 NOT NULL,
-                          created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
-                          created_by VARCHAR(32) DEFAULT 'Attendances System Server' NOT NULL,
-                          modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
-                          modified_by VARCHAR(32) DEFAULT 'Attendances System Server' NOT NULL,
-                          deleted_at TIMESTAMP NULL,
-                          deleted_by VARCHAR(32) NULL,
-                          FOREIGN KEY (user_id) REFERENCES users(id)
+-- 2. EMPLOYEES (Data Karyawan)
+CREATE TABLE employees (
+                           id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                           employee_code VARCHAR(50) UNIQUE NOT NULL,
+                           full_name VARCHAR(150) NOT NULL,
+                           department VARCHAR(100) NOT NULL,
+                           position VARCHAR(100) NOT NULL,
+                           user_id BIGINT UNIQUE,
+                           is_active TINYINT DEFAULT 0 NOT NULL,
+                           created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+                           created_by VARCHAR(32) DEFAULT 'System' NOT NULL,
+                           modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+                           modified_by VARCHAR(32) DEFAULT 'System' NOT NULL,
+                           deleted_at TIMESTAMP NULL,
+                           deleted_by VARCHAR(32) NULL,
+                           FOREIGN KEY (user_id) REFERENCES users(id)
 );
 
-CREATE TABLE courses (
-                         id BIGINT AUTO_INCREMENT PRIMARY KEY,
-                         code VARCHAR(50) NOT NULL UNIQUE,
-                         name VARCHAR(150) NOT NULL,
-                         is_active               TINYINT         DEFAULT 0 NOT NULL,
-                         created_at              TIMESTAMP       DEFAULT CURRENT_TIMESTAMP NOT NULL comment 'created at',
-                         created_by              VARCHAR(32)     DEFAULT 'Attendances System Server'     NOT NULL ,
-                         modified_at             TIMESTAMP       DEFAULT CURRENT_TIMESTAMP NOT NULL comment 'modified at',
-                         modified_by             VARCHAR(32)     DEFAULT 'Attendances System Server'     NOT NULL,
-                         deleted_at              TIMESTAMP       comment 'deleted at' NULL,
-                         deleted_by              VARCHAR(32)     comment 'deleted by' NULL
+-- 3. QR TOKENS (Untuk Dynamic QR di Layar Kantor)
+CREATE TABLE qr_tokens (
+                           id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                           token_code VARCHAR(255) NOT NULL,
+                           valid_until DATETIME NOT NULL,
+                           is_active TINYINT DEFAULT 0 NOT NULL,
+                           created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+                           created_by VARCHAR(32) DEFAULT 'System' NOT NULL,
+                           modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+                           modified_by VARCHAR(32) DEFAULT 'System' NOT NULL,
+                           deleted_at TIMESTAMP NULL,
+                           deleted_by VARCHAR(32) NULL
 );
 
-CREATE TABLE class_sessions (
-                                id BIGINT AUTO_INCREMENT PRIMARY KEY,
-                                course_id BIGINT NOT NULL,
-                                start_time DATETIME NOT NULL,
-                                end_time DATETIME NOT NULL,
-                                latitude DOUBLE NOT NULL,
-                                longitude DOUBLE NOT NULL,
-                                lecturer VARCHAR(150),
-                                place VARCHAR(150),
-                                qr_token VARCHAR(255),
-                                is_active TINYINT DEFAULT 0 NOT NULL,
-                                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL comment 'created at',
-                                created_by VARCHAR(32) DEFAULT 'Attendances System Server' NOT NULL,
-                                modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL comment 'modified at',
-                                modified_by VARCHAR(32) DEFAULT 'Attendances System Server' NOT NULL,
-                                deleted_at TIMESTAMP comment 'deleted at' NULL,
-                                deleted_by VARCHAR(32) comment 'deleted by' NULL,
-                                FOREIGN KEY (course_id) REFERENCES courses(id),
-                                UNIQUE KEY unique_student_course (course_id, start_time, end_time)
-);
+-- 4. DAILY ATTENDANCES (Rekap Absen Harian)
+CREATE TABLE daily_attendances (
+                                   id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                                   employee_code VARCHAR(50) NOT NULL,
+                                   attendance_date DATE NOT NULL,
 
-CREATE TABLE attendances (
-                             id BIGINT AUTO_INCREMENT PRIMARY KEY,
-                             class_session_id BIGINT NOT NULL,
-                             student_nim VARCHAR(20) NOT NULL,
-                             timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
-                             latitude DOUBLE,
-                             longitude DOUBLE,
-                             valid BOOLEAN DEFAULT FALSE,
-                             FOREIGN KEY (class_session_id) REFERENCES class_sessions(id),
-                             FOREIGN KEY (student_nim) REFERENCES students(nim),
-                             UNIQUE (class_session_id, student_nim)
-);
+    -- Clock In
+                                   clock_in_time DATETIME NULL,
+                                   clock_in_latitude DOUBLE NULL,
+                                   clock_in_longitude DOUBLE NULL,
+                                   clock_in_qr_token VARCHAR(255) NULL, -- Bukti Token
 
-CREATE TABLE studentcourse (
-                               id BIGINT AUTO_INCREMENT PRIMARY KEY,
-                               student_nim VARCHAR(20) NOT NULL,
-                               course_id BIGINT NOT NULL,
-                               enrolled_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                               is_active TINYINT DEFAULT 0 NOT NULL,
-                               created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL comment 'created at',
-                               created_by VARCHAR(32) DEFAULT 'Attendances System Server' NOT NULL,
-                               modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL comment 'modified at',
-                               modified_by VARCHAR(32) DEFAULT 'Attendances System Server' NOT NULL,
-                               deleted_at TIMESTAMP comment 'deleted at' NULL,
-                               deleted_by VARCHAR(32) comment 'deleted by' NULL,
-                               FOREIGN KEY (student_nim) REFERENCES students(nim),
-                               FOREIGN KEY (course_id) REFERENCES courses(id),
-                               UNIQUE KEY unique_student_course (student_nim, course_id)
-);
+    -- Clock Out
+                                   clock_out_time DATETIME NULL,
+                                   clock_out_latitude DOUBLE NULL,
+                                   clock_out_longitude DOUBLE NULL,
+                                   clock_out_qr_token VARCHAR(255) NULL, -- Bukti Token
 
+                                   notes TEXT NULL,
+                                   FOREIGN KEY (employee_code) REFERENCES employees(employee_code),
+                                   UNIQUE KEY unique_daily_attendance (employee_code, attendance_date)
+);
 INSERT INTO users (username, password, role, is_active) VALUES
-                                                            ('admin1', '$2a$10$E90kcajHaZ06MTrXPHqph./vJ4YAQAEfhA8r.83ZEKGTMJEXU9tXK', 'ADMIN', 1),
-                                                            ('admin2', '$2a$10$E90kcajHaZ06MTrXPHqph./vJ4YAQAEfhA8r.83ZEKGTMJEXU9tXK', 'ADMIN', 1),
-                                                            ('student001', '$2a$10$E90kcajHaZ06MTrXPHqph./vJ4YAQAEfhA8r.83ZEKGTMJEXU9tXK', 'STUDENT', 1),
-                                                            ('student002', '$2a$10$E90kcajHaZ06MTrXPHqph./vJ4YAQAEfhA8r.83ZEKGTMJEXU9tXK', 'STUDENT', 1),
-                                                            ('student003', '$2a$10$E90kcajHaZ06MTrXPHqph./vJ4YAQAEfhA8r.83ZEKGTMJEXU9tXK', 'STUDENT', 1),
-                                                            ('student004', '$2a$10$E90kcajHaZ06MTrXPHqph./vJ4YAQAEfhA8r.83ZEKGTMJEXU9tXK', 'STUDENT', 1),
-                                                            ('student005', '$2a$10$E90kcajHaZ06MTrXPHqph./vJ4YAQAEfhA8r.83ZEKGTMJEXU9tXK', 'STUDENT', 1),
-                                                            ('student006', '$2a$10$E90kcajHaZ06MTrXPHqph./vJ4YAQAEfhA8r.83ZEKGTMJEXU9tXK', 'STUDENT', 1),
-                                                            ('student007', '$2a$10$E90kcajHaZ06MTrXPHqph./vJ4YAQAEfhA8r.83ZEKGTMJEXU9tXK', 'STUDENT', 1),
-                                                            ('student008', '$2a$10$E90kcajHaZ06MTrXPHqph./vJ4YAQAEfhA8r.83ZEKGTMJEXU9tXK', 'STUDENT', 1);
+-- HR Users (IDs 1-10)
+('hr_admin01', '$2a$10$E90kcajHaZ06MTrXPHqph./vJ4YAQAEfhA8r.83ZEKGTMJEXU9tXK', 'HR', 1),
+('hr_admin02', '$2a$10$E90kcajHaZ06MTrXPHqph./vJ4YAQAEfhA8r.83ZEKGTMJEXU9tXK', 'HR', 1),
+('hr_admin03', '$2a$10$E90kcajHaZ06MTrXPHqph./vJ4YAQAEfhA8r.83ZEKGTMJEXU9tXK', 'HR', 1),
+('hr_admin04', '$2a$10$E90kcajHaZ06MTrXPHqph./vJ4YAQAEfhA8r.83ZEKGTMJEXU9tXK', 'HR', 1),
+('hr_admin05', '$2a$10$E90kcajHaZ06MTrXPHqph./vJ4YAQAEfhA8r.83ZEKGTMJEXU9tXK', 'HR', 1),
+('hr_admin06', '$2a$10$E90kcajHaZ06MTrXPHqph./vJ4YAQAEfhA8r.83ZEKGTMJEXU9tXK', 'HR', 1),
+('hr_admin07', '$2a$10$E90kcajHaZ06MTrXPHqph./vJ4YAQAEfhA8r.83ZEKGTMJEXU9tXK', 'HR', 1),
+('hr_admin08', '$2a$10$E90kcajHaZ06MTrXPHqph./vJ4YAQAEfhA8r.83ZEKGTMJEXU9tXK', 'HR', 1),
+('hr_admin09', '$2a$10$E90kcajHaZ06MTrXPHqph./vJ4YAQAEfhA8r.83ZEKGTMJEXU9tXK', 'HR', 1),
+('hr_admin10', '$2a$10$E90kcajHaZ06MTrXPHqph./vJ4YAQAEfhA8r.83ZEKGTMJEXU9tXK', 'HR', 1),
 
-INSERT INTO students (nim, name, major, user_id, is_active) VALUES
-                                                                ('220511001', 'Ahmad Santoso', 'Teknik Informatika', 3, 1),
-                                                                ('220511002', 'Siti Nurhaliza', 'Sistem Informasi', 4, 1),
-                                                                ('220511003', 'Budi Wijaya', 'Teknik Informatika', 5, 1),
-                                                                ('220511004', 'Dewi Sartika', 'Sains Data', 6, 1),
-                                                                ('220511005', 'Eko Prasetyo', 'Teknik Informatika', 7, 1),
-                                                                ('220511006', 'Fitriani Rahman', 'Desain Komunikasi Visual', 8, 1),
-                                                                ('220511007', 'Guntur Hidayat', 'Teknik Informatika', 9, 1),
-                                                                ('220511008', 'Hindun Lestari', 'Sistem Informasi', 10, 1);
+-- Staff Users (IDs 11-20)
+('staff001', '$2a$10$E90kcajHaZ06MTrXPHqph./vJ4YAQAEfhA8r.83ZEKGTMJEXU9tXK', 'STAFF', 1),
+('staff002', '$2a$10$E90kcajHaZ06MTrXPHqph./vJ4YAQAEfhA8r.83ZEKGTMJEXU9tXK', 'STAFF', 1),
+('staff003', '$2a$10$E90kcajHaZ06MTrXPHqph./vJ4YAQAEfhA8r.83ZEKGTMJEXU9tXK', 'STAFF', 1),
+('staff004', '$2a$10$E90kcajHaZ06MTrXPHqph./vJ4YAQAEfhA8r.83ZEKGTMJEXU9tXK', 'STAFF', 1),
+('staff005', '$2a$10$E90kcajHaZ06MTrXPHqph./vJ4YAQAEfhA8r.83ZEKGTMJEXU9tXK', 'STAFF', 1),
+('staff006', '$2a$10$E90kcajHaZ06MTrXPHqph./vJ4YAQAEfhA8r.83ZEKGTMJEXU9tXK', 'STAFF', 1),
+('staff007', '$2a$10$E90kcajHaZ06MTrXPHqph./vJ4YAQAEfhA8r.83ZEKGTMJEXU9tXK', 'STAFF', 1),
+('staff008', '$2a$10$E90kcajHaZ06MTrXPHqph./vJ4YAQAEfhA8r.83ZEKGTMJEXU9tXK', 'STAFF', 1),
+('staff009', '$2a$10$E90kcajHaZ06MTrXPHqph./vJ4YAQAEfhA8r.83ZEKGTMJEXU9tXK', 'STAFF', 1),
+('staff010', '$2a$10$E90kcajHaZ06MTrXPHqph./vJ4YAQAEfhA8r.83ZEKGTMJEXU9tXK', 'STAFF', 1);
 
-INSERT INTO courses (code, name, is_active) VALUES
-                                                ('TI101', 'Pemrograman Web', 1),
-                                                ('TI102', 'Basis Data', 1),
-                                                ('TI103', 'Jaringan Komputer', 1),
-                                                ('TI104', 'Sistem Operasi', 1),
-                                                ('TI105', 'Algoritma', 1),
-                                                ('TI106', 'UI/UX Design', 1),
-                                                ('TI107', 'Keamanan Siber', 1),
-                                                ('TI108', 'Machine Learning', 1),
-                                                ('TI109', 'Cloud Computing', 1),
-                                                ('TI110', 'Big Data', 1);
+-- 2. Insert Employees (Total 20 Employees, mapping ke user_id 1-20)
+INSERT INTO employees (employee_code, full_name, department, position, user_id, is_active) VALUES
+-- HR Employees (Mapping ke User ID 1-10)
+('EMP-HR-001', 'Budi Santoso', 'Human Resources', 'HR Manager', 1, 1),
+('EMP-HR-002', 'Siti Aminah', 'Human Resources', 'Recruitment Specialist', 2, 1),
+('EMP-HR-003', 'Andi Pratama', 'Human Resources', 'Payroll Officer', 3, 1),
+('EMP-HR-004', 'Dewi Lestari', 'Human Resources', 'Training Coordinator', 4, 1),
+('EMP-HR-005', 'Eko Wijaya', 'Human Resources', 'HR Generalist', 5, 1),
+('EMP-HR-006', 'Fajar Nugroho', 'Human Resources', 'Industrial Relations', 6, 1),
+('EMP-HR-007', 'Gita Pertiwi', 'Human Resources', 'HR Admin', 7, 1),
+('EMP-HR-008', 'Hendra Gunawan', 'Human Resources', 'Benefits Specialist', 8, 1),
+('EMP-HR-009', 'Indah Sari', 'Human Resources', 'HR Supervisor', 9, 1),
+('EMP-HR-010', 'Joko Susilo', 'Human Resources', 'HR Director', 10, 1),
 
-INSERT INTO studentcourse (student_nim, course_id, is_active) VALUES
-                                                                  ('220511001', 1, 1),
-                                                                  ('220511001', 2, 1),
-                                                                  ('220511002', 1, 1),
-                                                                  ('220511002', 3, 1),
-                                                                  ('220511003', 2, 1),
-                                                                  ('220511003', 4, 1),
-                                                                  ('220511004', 3, 1),
-                                                                  ('220511004', 5, 1),
-                                                                  ('220511005', 1, 1),
-                                                                  ('220511006', 6, 1);
+-- Staff Employees (Mapping ke User ID 11-20)
+('EMP-ST-001', 'Kevin Sanjaya', 'IT Development', 'Backend Developer', 11, 1),
+('EMP-ST-002', 'Lina Marlina', 'IT Development', 'Frontend Developer', 12, 1),
+('EMP-ST-003', 'Muhammad Rizky', 'Finance', 'Accountant', 13, 1),
+('EMP-ST-004', 'Nadia Safitri', 'Finance', 'Tax Specialist', 14, 1),
+('EMP-ST-005', 'Oscar Pratama', 'Marketing', 'Content Creator', 15, 1),
+('EMP-ST-006', 'Putri Ayu', 'Marketing', 'Social Media Specialist', 16, 1),
+('EMP-ST-007', 'Qori Iskandar', 'Operations', 'Operations Manager', 17, 1),
+('EMP-ST-008', 'Rina Wati', 'Operations', 'Admin Staff', 18, 1),
+('EMP-ST-009', 'Surya Saputra', 'Sales', 'Sales Executive', 19, 1),
+('EMP-ST-010', 'Tono Sudiro', 'Sales', 'Sales Support', 20, 1);
 
-INSERT INTO class_sessions (course_id, start_time, end_time, latitude, longitude, lecturer, place, qr_token, is_active) VALUES
-(1, '2026-01-17 01:00:00', '2026-01-17 02:00:00', -6.2088, 106.8456, 'Dr. Budi Santoso', 'Lab A101', 'qr_ti101_1701', 1),
-(2, '2026-01-17 01:00:00', '2026-01-17 02:00:00', -6.2090, 106.8460, 'Prof. Siti Aisyah', 'Lab B102', 'qr_ti102_1701', 1),
-(3, '2026-01-17 01:00:00', '2026-01-17 02:00:00', -6.2100, 106.8470, 'Ir. Ahmad Rahman', 'Ruang C203', 'qr_ti103_1701', 1),
-(4, '2026-01-20 08:00:00', '2026-01-20 10:00:00', -6.2110, 106.8480, 'Dr. Eko Wijaya', 'Auditorium', 'qr_ti104_2001', 1),
-(5, '2026-01-20 14:00:00', '2026-01-20 16:00:00', -6.2120, 106.8490, 'Dr. Fitri Lestari', 'Lab D204', 'qr_ti105_2001', 1),
-(6, '2026-01-21 09:30:00', '2026-01-21 11:30:00', -6.2130, 106.8500, 'Dewi Sartika', 'Ruang E305', 'qr_ti106_2101', 1),
-(1, '2026-01-22 13:00:00', '2026-01-22 15:00:00', -6.2070, 106.8440, 'Dr. Budi Santoso', 'Lab A101', 'qr_ti101_2201', 1),
-(7, '2026-01-22 16:00:00', '2026-01-22 18:00:00', -6.2060, 106.8430, 'Guru Keamanan', 'Lab F406', 'qr_ti107_2201', 1),
-(2, '2026-01-23 10:00:00', '2026-01-23 12:00:00', -6.2140, 106.8510, 'Prof. Siti Aisyah', 'Lab B102', 'qr_ti102_2301', 1);
+INSERT INTO qr_tokens (token_code, valid_until, is_active, created_at) VALUES
+('QR-SUPER-WEEKLY-PASS', '2026-02-11 23:59:59', 1, '2026-02-04 00:00:00');

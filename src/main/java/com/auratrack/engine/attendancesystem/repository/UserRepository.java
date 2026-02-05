@@ -11,5 +11,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByIdAndIsActiveTrue(Long aLong);
     Optional<User> findByUsernameAndIsActiveTrue(String username);
     long countByUsername(String username);
+    boolean existsByUsername(String username);
     boolean existsByUsernameAndIsActiveTrue(String username);
 }

@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 public class AttendanceHistoryResponseDTO {
     private Long id;
     private String employeeCode;
-    private String employeeName; // Langsung nama, bukan object Employee
+    private String employeeName;
     private String department;
     private LocalDate date;
 

@@ -24,17 +24,13 @@ public class QRCodeController {
     @PostMapping("/regenerate")
     public ResponseEntity<?> regenerateQr() {
         try {
-            // Panggil Service (Logic generate & simpan DB ada di sana)
             QrToken savedToken = qrCodeService.regenerateToken();
-
-            // Return JSON response sukses
             return GlobalResponseHandler.buildSuccessResponse(
                     savedToken,
                     HttpStatus.OK
             );
         } catch (Exception e) {
             log.error("Gagal generate token baru", e);
-            // Return JSON response error
             return GlobalResponseHandler.buildErrorResponse(
                     new ErrorResponseDTO("GENERATE_FAILED", "Gagal membuat token baru"),
                     HttpStatus.INTERNAL_SERVER_ERROR
@@ -42,12 +38,9 @@ public class QRCodeController {
         }
     }
 
-    // --- 1. GET CURRENT QR ---
     @GetMapping("/current")
     public ResponseEntity<?> getCurrentQr() {
-        // Panggil Service
         QrToken token = qrCodeService.getCurrentToken();
-
         if (token != null) {
             return GlobalResponseHandler.buildSuccessResponse(token, HttpStatus.OK);
         } else {
@@ -62,7 +55,6 @@ public class QRCodeController {
     public ResponseEntity<Resource> downloadQR(
             @PathVariable String kode,
             @RequestParam(defaultValue = "300") int size) {
-
         try {
             Resource qrResource = qrCodeService.generateQRDownload(kode, size, size);
             String filename = qrCodeService.generateFilename(kode);

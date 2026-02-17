@@ -31,7 +31,6 @@ public class QRCodeServiceImpl implements QRCodeService {
 
     @Override
     public QrToken getCurrentToken() {
-        // Mengembalikan null jika tidak ditemukan, Controller yang akan handle response 404
         return qrTokenRepository.findTopByOrderByCreatedAtDesc().orElse(null);
     }
 
@@ -43,11 +42,9 @@ public class QRCodeServiceImpl implements QRCodeService {
             qrToken.setActive(Boolean.FALSE);
         }
 
-        // Logic Bisnis: Generate String Unik
         String randomStr = UUID.randomUUID().toString().substring(0, 8).toUpperCase();
         String newCode = "OFFICE-" + randomStr;
 
-        // Logic Bisnis: Buat Entity
         QrToken newToken = new QrToken();
         newToken.setTokenCode(newCode);
         newToken.setCreatedAt(LocalDateTime.now());
@@ -55,7 +52,6 @@ public class QRCodeServiceImpl implements QRCodeService {
 
         log.info("Generating new Office QR Token: {}", newCode);
 
-        // Simpan ke DB
         return qrTokenRepository.save(newToken);
     }
 

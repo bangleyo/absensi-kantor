@@ -25,7 +25,6 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthenticationFilter jwtAuthenticationFilter) throws Exception {
         http
-                // Panggil method bean corsConfigurationSource() yang ada di bawah
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
@@ -44,13 +43,11 @@ public class SecurityConfig {
         return http.build();
     }
 
-    // --- DEFINISIKAN BEAN CORS DISINI (Lebih Aman) ---
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
 
-        // PENTING: Gunakan setAllowedOriginPatterns untuk Spring Boot 3+ jika AllowCredentials = true
-        config.setAllowedOriginPatterns(List.of("http://localhost:4200", "https://aaa6-114-10-42-132.ngrok-free.app/"));
+        config.setAllowedOriginPatterns(List.of("http://localhost:4200"));
 
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
         config.setAllowedHeaders(List.of("*"));

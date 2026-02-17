@@ -24,10 +24,8 @@ public class EmployeeServiceImpl implements EmployeeService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder; // Inject PasswordEncoder
 
-    // --- CREATE ---
     @Transactional
     public EmployeeResponseDTO createEmployee(CreateEmployeeRequestDTO request) {
-        // 1. Validasi Unik
         if (userRepository.existsByUsername(request.getUsername())) {
             throw new RuntimeException("Username sudah digunakan!");
         }
@@ -58,29 +56,22 @@ public class EmployeeServiceImpl implements EmployeeService {
         return mapToDTO(employee);
     }
 
-    // --- READ (ALL) ---
     public List<EmployeeResponseDTO> getAllEmployees() {
-        // Hanya ambil yang aktif (Soft Delete logic)
-        // Jika belum ada method findAllByIsActiveTrue, pakai findAll() biasa dulu.
         return employeeRepository.findAll().stream()
                 .map(this::mapToDTO)
                 .collect(Collectors.toList());
     }
 
-    // --- READ (BY CODE) ---
     public EmployeeResponseDTO getEmployeeByCode(String code) {
         Employee employee = employeeRepository.findByEmployeeCode(code)
                 .orElseThrow(() -> new RuntimeException("Karyawan tidak ditemukan"));
         return mapToDTO(employee);
     }
 
-    // --- UPDATE ---
     @Transactional
     public EmployeeResponseDTO updateEmployee(String code, UpdateEmployeeRequestDTO request) {
         Employee employee = employeeRepository.findByEmployeeCode(code)
                 .orElseThrow(() -> new RuntimeException("Karyawan tidak ditemukan"));
-
-        // Update fields
         employee.setFullName(request.getFullName());
         employee.setDepartment(request.getDepartment());
         employee.setPosition(request.getPosition());
@@ -89,16 +80,13 @@ public class EmployeeServiceImpl implements EmployeeService {
         return mapToDTO(employee);
     }
 
-    // --- DELETE (SOFT DELETE) ---
     @Transactional
     public void deleteEmployee(String code) {
         Employee employee = employeeRepository.findByEmployeeCode(code)
                 .orElseThrow(() -> new RuntimeException("Karyawan tidak ditemukan"));
 
-        // Non-aktifkan Employee
         employee.setActive(false);
 
-        // Non-aktifkan User login-nya juga
         if (employee.getUser() != null) {
             employee.getUser().setActive(false);
             userRepository.save(employee.getUser());
@@ -107,15 +95,6 @@ public class EmployeeServiceImpl implements EmployeeService {
         employeeRepository.save(employee);
     }
 
-    @Override
-    public String getEmployeeCodeByUsername(String username) {
-        Employee employee = employeeRepository.findByUser_Username(username)
-                .orElseThrow(() -> new RuntimeException("Data Karyawan tidak ditemukan untuk username: " + username));
-
-        return employee.getEmployeeCode();
-    }
-
-    // Helper: Map Entity to DTO
     private EmployeeResponseDTO mapToDTO(Employee emp) {
         return EmployeeResponseDTO.builder()
                 .employeeCode(emp.getEmployeeCode())
@@ -124,7 +103,7 @@ public class EmployeeServiceImpl implements EmployeeService {
                 .position(emp.getPosition())
                 .username(emp.getUser() != null ? emp.getUser().getUsername() : null)
                 .role(emp.getUser() != null ? emp.getUser().getRole().name() : null)
-                .isActive(emp.isActive()) // Ambil status aktif dari field baru (tambahkan ke Entity jika belum ada)
+                .isActive(emp.isActive())
                 .build();
     }
 }

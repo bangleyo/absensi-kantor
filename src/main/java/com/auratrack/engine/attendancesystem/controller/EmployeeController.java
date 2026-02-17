@@ -5,7 +5,6 @@ import com.auratrack.engine.attendancesystem.dto.request.UpdateEmployeeRequestDT
 import com.auratrack.engine.attendancesystem.dto.response.EmployeeResponseDTO;
 import com.auratrack.engine.attendancesystem.dto.response.ErrorResponseDTO;
 import com.auratrack.engine.attendancesystem.helper.GlobalResponseHandler;
-import com.auratrack.engine.attendancesystem.helper.UserSessionComponentHelper;
 import com.auratrack.engine.attendancesystem.service.EmployeeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -20,7 +19,6 @@ import java.util.List;
 public class EmployeeController {
     private final EmployeeService employeeService;
 
-    // 1. Create Employee (Simultaneous with User Account)
     @PostMapping
     public ResponseEntity<?> createEmployee(@RequestBody CreateEmployeeRequestDTO request) {
         try {
@@ -32,7 +30,6 @@ public class EmployeeController {
         }
     }
 
-    // 2. Get All Employees
     @GetMapping
     public ResponseEntity<?> getAllEmployees() {
         List<EmployeeResponseDTO> employees = employeeService.getAllEmployees();
@@ -50,7 +47,6 @@ public class EmployeeController {
         }
     }
 
-    // 4. Update Employee
     @PutMapping("/{code}")
     public ResponseEntity<?> updateEmployee(@PathVariable String code, @RequestBody UpdateEmployeeRequestDTO request) {
         try {
@@ -62,7 +58,6 @@ public class EmployeeController {
         }
     }
 
-    // 5. Delete Employee (Soft Delete)
     @DeleteMapping("/{code}")
     public ResponseEntity<?> deleteEmployee(@PathVariable String code) {
         try {

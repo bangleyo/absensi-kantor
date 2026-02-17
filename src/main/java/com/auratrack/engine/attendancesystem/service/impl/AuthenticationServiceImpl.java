@@ -20,7 +20,6 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     private final UserRepository userRepository;
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
-//    private final StudentRepository studentRepository;
 
     @Override
     public AuthenticationResponseDTO login(AuthenticationRequestDTO request) {
@@ -32,18 +31,11 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         );
         User user = userRepository.findByUsernameAndIsActiveTrue(request.getUsername()).orElseThrow(() -> new RuntimeException("User not found"));
         String jwtToken = jwtService.generateToken(user);
-        AuthenticationResponseDTO responseDTO = AuthenticationResponseDTO.builder()
+        return AuthenticationResponseDTO.builder()
                 .token(jwtToken)
                 .role(user.getRole().name())
                 .username(user.getUsername())
                 .build();
-//        if (Objects.equals(user.getRole(), Role.HR)) {
-//            Student student = studentRepository.findByUserIdAndIsActiveTrue(user.getId()).orElseThrow(() -> new RuntimeException("Student not found"));
-//            responseDTO.setName(student.getName());
-//            responseDTO.setNim(student.getNim());
-//            responseDTO.setMajor(student.getMajor());
-//        }
-        return responseDTO;
     }
 
     @Override

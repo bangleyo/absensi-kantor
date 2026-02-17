@@ -10,8 +10,6 @@ import java.util.Optional;
 @Repository
 public interface EmployeeRepository extends JpaRepository<Employee, Long> {
     Optional<Employee> findByEmployeeCode(String employeeCode);
-    Optional<Employee> findByUserId(Long userId);
     Optional<Employee> findByUser_Username(String username);
     boolean existsByEmployeeCode(String employeeCode);
-    List<Employee> findAllByIsActiveTrue();
 }

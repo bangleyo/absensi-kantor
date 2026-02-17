@@ -5,6 +5,5 @@ import com.auratrack.engine.attendancesystem.dto.response.AuthenticationResponse
 
 public interface AuthenticationService {
     AuthenticationResponseDTO login(AuthenticationRequestDTO request);
-
     void register(AuthenticationRequestDTO request);
 }

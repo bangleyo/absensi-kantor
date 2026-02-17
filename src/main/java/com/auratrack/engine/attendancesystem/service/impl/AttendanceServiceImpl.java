@@ -22,11 +22,10 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class AttendanceServiceImpl implements AttendanceService {
-    private final DailyAttendanceRepository attendanceRepository;
+    private final DailyAttendanceRepository dailyAttendanceRepository;
     private final EmployeeRepository employeeRepository;
     private final QrTokenRepository qrTokenRepository;
 
-    // Koordinat Kantor (Hardcode contoh: Monas Jakarta)
     private static final double OFFICE_LAT = -6.2915;
     private static final double OFFICE_LON = 106.7052;
     private static final double MAX_DISTANCE_METERS = 50.0;
@@ -38,19 +37,16 @@ public class AttendanceServiceImpl implements AttendanceService {
         LocalDate endDate;
         LocalDate now = LocalDate.now();
 
-        // Default Filter: Harian (Hari ini) jika parameter kosong
         if (filterType == null) filterType = "DAILY";
 
         switch (filterType.toUpperCase()) {
             case "DAILY":
-                // Jika dateStr ada pakai itu, jika tidak pakai hari ini
                 LocalDate selectedDate = (dateStr != null) ? LocalDate.parse(dateStr) : now;
                 startDate = selectedDate;
                 endDate = selectedDate;
                 break;
 
             case "MONTHLY":
-                // Jika month/year null, pakai bulan/tahun ini
                 int selectedMonth = (month != null) ? month : now.getMonthValue();
                 int selectedYearMonth = (year != null) ? year : now.getYear();
 
@@ -70,11 +66,10 @@ public class AttendanceServiceImpl implements AttendanceService {
 
         List<DailyAttendance> rawData;
 
-        // Jika employeeCode diisi, cari spesifik karyawan. Jika null/empty, cari semua (HR View)
         if (employeeCode != null && !employeeCode.isEmpty()) {
-            rawData = attendanceRepository.findAllByEmployee_EmployeeCodeAndAttendanceDateBetween(employeeCode, startDate, endDate);
+            rawData = dailyAttendanceRepository.findAllByEmployee_EmployeeCodeAndAttendanceDateBetween(employeeCode, startDate, endDate);
         } else {
-            rawData = attendanceRepository.findAllByAttendanceDateBetween(startDate, endDate);
+            rawData = dailyAttendanceRepository.findAllByAttendanceDateBetween(startDate, endDate);
         }
         return ExcelHelper.attendanceToExcel(rawData);
     }
@@ -87,7 +82,7 @@ public class AttendanceServiceImpl implements AttendanceService {
                 .orElseThrow(() -> new RuntimeException("Karyawan tidak ditemukan"));
 
         // 2. Cek apakah sudah absen masuk hari ini?
-        if (attendanceRepository.findByEmployeeAndAttendanceDate(employee, LocalDate.now()).isPresent()) {
+        if (dailyAttendanceRepository.findByEmployeeAndAttendanceDate(employee, LocalDate.now()).isPresent()) {
             throw new RuntimeException("Anda sudah melakukan absen masuk hari ini.");
         }
 
@@ -107,7 +102,7 @@ public class AttendanceServiceImpl implements AttendanceService {
                 .clockInQrToken(request.getQrToken())
                 .build();
 
-        attendanceRepository.save(attendance);
+        dailyAttendanceRepository.save(attendance);
         return "Berhasil Absen Masuk pada " + LocalDateTime.now();
     }
 
@@ -118,7 +113,7 @@ public class AttendanceServiceImpl implements AttendanceService {
                 .orElseThrow(() -> new RuntimeException("Karyawan tidak ditemukan"));
 
         // 2. Cari data absen masuk hari ini
-        DailyAttendance attendance = attendanceRepository.findByEmployeeAndAttendanceDate(employee, LocalDate.now())
+        DailyAttendance attendance = dailyAttendanceRepository.findByEmployeeAndAttendanceDate(employee, LocalDate.now())
                 .orElseThrow(() -> new RuntimeException("Anda belum melakukan absen masuk hari ini."));
 
         if (attendance.getClockOutTime() != null) {
@@ -135,11 +130,9 @@ public class AttendanceServiceImpl implements AttendanceService {
         attendance.setClockOutLongitude(request.getLongitude());
         attendance.setClockOutQrToken(request.getQrToken());
 
-        attendanceRepository.save(attendance);
+        dailyAttendanceRepository.save(attendance);
         return "Berhasil Absen Pulang pada " + LocalDateTime.now();
     }
-
-    // --- Helper Methods ---
 
     private void validateQrToken(String tokenCode) {
         QrToken qrToken = qrTokenRepository.findByTokenCode(tokenCode)
@@ -180,19 +173,16 @@ public class AttendanceServiceImpl implements AttendanceService {
         LocalDate endDate;
         LocalDate now = LocalDate.now();
 
-        // Default Filter: Harian (Hari ini) jika parameter kosong
         if (filterType == null) filterType = "DAILY";
 
         switch (filterType.toUpperCase()) {
             case "DAILY":
-                // Jika dateStr ada pakai itu, jika tidak pakai hari ini
                 LocalDate selectedDate = (dateStr != null) ? LocalDate.parse(dateStr) : now;
                 startDate = selectedDate;
                 endDate = selectedDate;
                 break;
 
             case "MONTHLY":
-                // Jika month/year null, pakai bulan/tahun ini
                 int selectedMonth = (month != null) ? month : now.getMonthValue();
                 int selectedYearMonth = (year != null) ? year : now.getYear();
 
@@ -212,11 +202,10 @@ public class AttendanceServiceImpl implements AttendanceService {
 
         List<DailyAttendance> rawData;
 
-        // Jika employeeCode diisi, cari spesifik karyawan. Jika null/empty, cari semua (HR View)
         if (employeeCode != null && !employeeCode.isEmpty()) {
-            rawData = attendanceRepository.findAllByEmployee_EmployeeCodeAndAttendanceDateBetween(employeeCode, startDate, endDate);
+            rawData = dailyAttendanceRepository.findAllByEmployee_EmployeeCodeAndAttendanceDateBetween(employeeCode, startDate, endDate);
         } else {
-            rawData = attendanceRepository.findAllByAttendanceDateBetween(startDate, endDate);
+            rawData = dailyAttendanceRepository.findAllByAttendanceDateBetween(startDate, endDate);
         }
 
         return rawData.stream().map(attendance -> AttendanceHistoryResponseDTO.builder()
@@ -228,8 +217,6 @@ public class AttendanceServiceImpl implements AttendanceService {
                 .clockInTime(attendance.getClockInTime())
                 .clockOutTime(attendance.getClockOutTime())
                 .notes(attendance.getNotes())
-
-                // Tambahkan mapping koordinat disini
                 .clockInLatitude(attendance.getClockInLatitude())
                 .clockInLongitude(attendance.getClockInLongitude())
                 .clockOutLatitude(attendance.getClockOutLatitude())

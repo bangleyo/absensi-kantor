@@ -7,7 +7,7 @@ public class CreateEmployeeRequestDTO {
     // Data Akun Login
     private String username;
     private String password;
-    private String role; // HR atau STAFF
+    private String role;
 
     // Data Karyawan
     private String employeeCode;

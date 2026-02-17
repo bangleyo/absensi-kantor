@@ -12,5 +12,4 @@ public interface EmployeeService {
     EmployeeResponseDTO updateEmployee(String code, UpdateEmployeeRequestDTO request);
     EmployeeResponseDTO getEmployeeByCode(String code);
     void deleteEmployee(String code);
-    String getEmployeeCodeByUsername(String username);
 }

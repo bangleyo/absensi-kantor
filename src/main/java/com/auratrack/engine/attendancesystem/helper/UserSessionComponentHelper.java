@@ -21,16 +21,8 @@ public class UserSessionComponentHelper {
 
         String username = authentication.getName();
 
-        // Panggil Repository secara aman karena ini adalah Bean
         return employeeRepository.findByUser_Username(username)
                 .map(Employee::getEmployeeCode)
                 .orElseThrow(() -> new RuntimeException("Data karyawan tidak ditemukan untuk user: " + username));
-    }
-
-    public Employee getCurrentEmployee() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String username = authentication.getName();
-        return employeeRepository.findByUser_Username(username)
-                .orElseThrow(() -> new RuntimeException("Karyawan tidak ditemukan"));
     }
 }
